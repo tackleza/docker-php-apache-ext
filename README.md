@@ -37,7 +37,7 @@ PHP 8.1 is end of life and its existing tag does not receive this fix. Upgrade t
 
 ## Extension installation
 
-Supported images install external extensions with [PHP PIE](https://github.com/php/pie), pinned to version 1.5.2. Imagick 3.8.1, MongoDB 2.5.5, and Redis 6.3.0 come from version-pinned packages on [Packagist](https://packagist.org/extensions). PHP 8.4 and 8.5 also install the maintained IMAP package `sirlouen/imap` 1.1.2 through PIE; PHP 8.2 and 8.3 use their bundled IMAP extension. Other bundled extensions continue to use `install-php-extensions`.
+Supported images install external extensions with [PHP PIE](https://github.com/php/pie), pinned to version 1.5.2. Imagick 3.8.1 and Redis 6.3.0 come from version-pinned packages on [Packagist](https://packagist.org/extensions). MongoDB 2.5.9 is built from its publisher archive on PECL after verifying the pinned SHA-256 checksum. PHP 8.4 and 8.5 also install the maintained IMAP package `sirlouen/imap` 1.1.2 through PIE; PHP 8.2 and 8.3 use their bundled IMAP extension. Other bundled extensions continue to use `install-php-extensions`.
 
 Extension versions are intentionally pinned for repeatable builds. A PIE release or package update requires a new image build and validation; existing containers must be recreated after pulling an updated tag.
 
@@ -187,3 +187,13 @@ docker run \
 Supported tags explicitly upgrade Apache packages and reject Apache older than 2.4.71, including the fix for CVE-2026-119618. This is independent of PHP base image rebuild timing. PHP versions, extensions and entrypoint behavior remain unchanged. Build individual variants for local validation: `build-all.sh` also publishes images.
 
 References: https://httpd.apache.org/security/vulnerabilities_24.html and https://security-tracker.debian.org/tracker/CVE-2026-119618.
+
+## Local build verification
+
+Run `IMAGE_REPOSITORY=php-apache-ext-local bash build-all.sh --build-only` to build and verify all maintained tags without publishing. The script checks MongoDB, Redis, Imagick, IMAP, BSON operations, and Apache configuration before any push.
+
+## MongoDB security updates
+
+The maintained tags pin MongoDB 2.5.9, including the fixes for [CVE-2026-129928](https://github.com/mongodb/mongo-php-driver/releases/tag/2.5.8) and [CVE-2026-135133](https://github.com/mongodb/mongo-php-driver/releases/tag/2.5.9).
+
+A scheduled base-image rebuild keeps the extension pin. A dependency refresh requires updating the MongoDB version and matching archive checksum in each maintained Dockerfile, plus the expected smoke-test version. Source pushes and manual workflow runs force a build even when base digests are unchanged; the workflow records base digests only after successful verification and publication.

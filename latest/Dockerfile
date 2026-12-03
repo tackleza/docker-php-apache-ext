@@ -51,7 +51,7 @@ RUN install-php-extensions \
     xsl \
     zip
 
-# 4. Install pinned external extensions with PIE
+# 4. Install pinned external extensions
 COPY --from=ghcr.io/php/pie:1.5.2-bin /pie /usr/local/bin/pie
 RUN set -eux; \
     apt-get update; \
@@ -62,7 +62,13 @@ RUN set -eux; \
     apt-get install -y --no-install-recommends /tmp/mlock.deb /tmp/libc-client2007e.deb /tmp/libc-client2007e-dev.deb; \
     rm -f /tmp/*.deb; \
     pie install --no-cache imagick/imagick:3.8.1; \
-    pie install --no-cache mongodb/mongodb-extension:2.5.5; \
+    curl -fsSL --retry 3 https://pecl.php.net/get/mongodb-2.5.9.tgz -o /tmp/mongodb.tgz; \
+    echo "9ecf4f6005e1adbb0e5c59c55ff2e9c8347983060aac472043ee3b8570e816f3  /tmp/mongodb.tgz" | sha256sum -c -; \
+    mkdir /tmp/mongodb-source; \
+    tar -xzf /tmp/mongodb.tgz -C /tmp/mongodb-source; \
+    mv /tmp/mongodb-source/package.xml /tmp/mongodb-source/mongodb-2.5.9/package.xml; \
+    install-php-extensions /tmp/mongodb-source/mongodb-2.5.9; \
+    rm -rf /tmp/mongodb.tgz /tmp/mongodb-source; \
     pie install --no-cache phpredis/phpredis:6.3.0; \
     pie install --no-cache sirlouen/imap:1.1.2; \
     apt-get purge -y $PHPIZE_DEPS libtool libmagickwand-dev libkrb5-dev libssl-dev libc-client2007e-dev; \
