@@ -19,6 +19,18 @@ done
 
 for version in "${versions[@]}"; do
     image="${IMAGE_REPOSITORY:-tackleza/php-apache-ext}:$version"
+    # Fail the whole release before any push if a base lacks the December fixes.
+    case "$version" in
+        8.2|8.2-alpine) min_php=80237; next_minor=80300 ;;
+        8.3|8.3-alpine) min_php=80338; next_minor=80400 ;;
+        8.4|8.4-alpine) min_php=80429; next_minor=80500 ;;
+        8.5|8.5-alpine|latest) min_php=80514; next_minor=80600 ;;
+        *) echo "No PHP security floor configured for $version" >&2; exit 1 ;;
+    esac
+    docker run --rm --entrypoint php "$image" -r '
+        printf("PHP %s (required version ID: %d–%d)\n", PHP_VERSION, $argv[1], $argv[2] - 1);
+        exit(PHP_VERSION_ID < (int) $argv[1] || PHP_VERSION_ID >= (int) $argv[2] ? 1 : 0);
+    ' "$min_php" "$next_minor"
     for extension in mongodb redis imagick imap; do
         docker run --rm --entrypoint php "$image" --ri "$extension"
     done

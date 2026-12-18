@@ -5,7 +5,7 @@ RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends --only-upgrade apache2 apache2-bin apache2-data apache2-utils; \
     for package in apache2 apache2-bin apache2-data apache2-utils; do \
-        dpkg --compare-versions "$(dpkg-query -W -f='${Version}' "$package")" ge '2.4.71~'; \
+        dpkg --compare-versions "$(dpkg-query -W -f='${Version}' "$package")" ge '2.4.72~'; \
     done; \
     rm -rf /var/lib/apt/lists/*
 
